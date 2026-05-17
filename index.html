@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的导航</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="top-nav">
+        <div class="nav-left">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="#1890ff" opacity="0.9"/>
+                    <path d="M30 50 Q50 20 70 50 Q50 80 30 50" fill="white"/>
+                </svg>
+                <span class="logo-text">我的导航</span>
+            </div>
+            <!-- 移动端汉堡菜单按钮 -->
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="菜单">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+        </div>
+        <nav class="nav-center" id="navCenter">
+            <a href="#" class="nav-item active">导航</a>
+            <a href="#" class="nav-item">新闻</a>
+            <a href="ai-chat.html" class="nav-item" target="_blank">AI对话</a>
+        </nav>
+        <div class="nav-right">
+            <div class="weather-container" id="weatherContainer">
+                <!-- 2345天气插件 -->
+                <iframe allowtransparency="true" frameborder="0" width="200" height="18" scrolling="no" src="//tianqi.2345.com/plugin/widget/index.htm?s=3&z=1&t=1&v=0&d=1&bd=0&k=&f=&ltf=009944&htf=cc0000&q=1&e=0&a=1&c=54511&w=200&h=18&align=center" style="margin-right: 10px;"></iframe>
+                
+                <a href="https://tianqi.baidu.com" target="_blank" rel="noopener" class="weather-link" id="weatherInfo">北京 20~32°C</a>
+                
+                <!-- 天气预报下拉面板(鼠标悬停时显示) -->
+                <div class="weather-dropdown" id="weatherDropdown">
+                    <div class="weather-dropdown-content" id="weatherDropdownContent">
+                        <!-- 天气内容将通过JS动态生成 -->
+                    </div>
+                </div>
+            </div>
+            <button class="icon-btn" onclick="toggleTheme()" title="切换主题">🎨</button>
+            <span class="datetime" id="datetime" onclick="openCalendar()" style="cursor: pointer;" title="点击打开日历"></span>
+
+        </div>
+    </header>
+
+    <!-- 搜索框 -->
+    <div class="search-container" id="searchContainer">
+        <div class="search-box">
+            <div class="search-icon">🔍</div>
+            <input type="text" class="search-input" placeholder="我说这是ai写的项目。" id="searchInput" autocomplete="off">
+            <button class="search-btn" onclick="performSearch()">搜索</button>
+        </div>
+        
+        <!-- 搜索引擎选择下拉面板(鼠标悬停时显示) -->
+        <div class="search-engine-dropdown" id="engineDropdown">
+            <div class="dropdown-title">选择默认搜索引擎:</div>
+            <div class="engine-grid" id="engineList">
+                <div class="engine-option active" data-engine="baidu" data-url="https://www.baidu.com/s?wd={query}" title="百度">
+                    <img src="assets/icons/baidu.ico" alt="百度">
+                    <span>百度</span>
+                </div>
+                <div class="engine-option" data-engine="google" data-url="https://www.google.com/search?q={query}" title="谷歌">
+                    <img src="assets/icons/google.svg" alt="谷歌">
+                    <span>谷歌</span>
+                </div>
+                <div class="engine-option" data-engine="bing" data-url="https://www.bing.com/search?q={query}" title="必应">
+                    <img src="assets/icons/bing.ico" alt="必应">
+                    <span>必应</span>
+                </div>
+                <div class="engine-option" data-engine="haosou" data-url="https://www.so.com/s?q={query}" title="好搜">
+                    <img src="assets/icons/haosou.ico" alt="好搜">
+                    <span>好搜</span>
+                </div>
+                <div class="engine-option" data-engine="sogou" data-url="https://www.sogou.com/web?query={query}" title="搜狗">
+                    <img src="assets/icons/sogou.ico" alt="搜狗">
+                    <span>搜狗</span>
+                </div>
+                <div class="engine-option" data-engine="taobao" data-url="https://s.taobao.com/search?q={query}" title="淘宝">
+                    <img src="assets/icons/taobao.ico" alt="淘宝">
+                    <span>淘宝</span>
+                </div>
+                <div class="engine-option" data-engine="fsou" data-url="https://fsoufsou.com/search?q={query}" title="F搜">
+                    <img src="assets/icons/fsou.svg" alt="F搜">
+                    <span>F搜</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 搜索建议下拉框(输入时实时显示) -->
+        <div class="search-suggestions" id="searchSuggestions" style="display: none;">
+            <div class="suggestions-list" id="suggestionsList"></div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="card-grid" id="cardGrid">
+            <!-- 卡片将通过JS动态生成 -->
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <a href="https://github.com" target="_blank" title="GitHub">
+                心存感恩，踏实做事；关爱家人，持续进步。
+            </a>
+        </div>
+    </footer>
+
+    <!-- 回到顶部按钮 -->
+    <div id="get-top" title="回到顶部" style="display: none;">
+        <span class="top-icon">↑</span>
+    </div>
+
+    <!-- 音乐悬浮按钮 -->
+    <div class="music-fab" id="musicFab" title="点击播放/暂停，双击打开播放器">
+        <div class="music-icon" id="musicIcon">🎵</div>
+        <div class="music-pulse"></div>
+    </div>
+
+    <!-- 日历子页面模态框 -->
+    <div class="modal" id="calendarModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>日历与日程提醒</h2>
+                <button class="modal-close" onclick="closeCalendar()">&times;</button>
+            </div>
+            <div class="modal-body" id="calendarContent">
+                <!-- 日历内容将通过JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- 自选股管理子页面模态框 -->
+    <div class="modal" id="stockModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>自选股管理</h2>
+                <button class="modal-close" onclick="closeStockManager()">&times;</button>
+            </div>
+            <div class="modal-body" id="stockContent">
+                <!-- 自选股管理内容将通过JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils.js?v=3.0"></script>
+    <script src="js/storage.js?v=3.0"></script>
+    <script src="js/lunar.js?v=3.0"></script>
+    <!-- 第一阶段：核心功能脚本 -->
+    <script src="js/main.js?v=3.0"></script>
+    <!-- 第二阶段：按需加载的功能脚本 -->
+    <script src="js/music.js?v=3.0"></script>
+    <script src="js/calendar.js?v=3.0"></script>
+    <script src="js/stock.js?v=3.0"></script>
+
+</body>
+</html>

@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>每日计划与时间管理</title>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --light-color: #f5f7fa;
+            --dark-color: #333;
+            --success-color: #5cb85c;
+            --warning-color: #f0ad4e;
+            --danger-color: #d9534f;
+            --backlog-color: #8e6c88;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .date-display {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .backlog-section, .today-todo-section, .plan-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 8px;
+        }
+        
+        .backlog-section .section-title {
+            color: var(--backlog-color);
+            border-bottom-color: var(--backlog-color);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        textarea, input[type="text"], input[type="time"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #4cae4c;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+        
+        .btn-warning:hover {
+            background-color: #eea236;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c9302c;
+        }
+        
+        .btn-backlog {
+            background-color: var(--backlog-color);
+        }
+        
+        .btn-backlog:hover {
+            background-color: #7a5c74;
+        }
+        
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        
+        .todo-checkbox {
+            margin-right: 10px;
+        }
+        
+        .todo-content {
+            flex: 1;
+        }
+        
+        .todo-time {
+            font-size: 0.85rem;
+            color: #777;
+            margin-top: 3px;
+        }
+        
+        .todo-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+        
+        .priority-high {
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .priority-medium {
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .priority-low {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: #777;
+        }
+        
+        .save-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+            font-style: italic;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+        
+        /* 移动端适配 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .section-title {
+                font-size: 1.3rem;
+            }
+            
+            .card {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .input-group {
+                margin-bottom: 12px;
+            }
+            
+            .input-group label {
+                font-size: 13px;
+            }
+            
+            .input-group input,
+            .input-group select,
+            .input-group textarea {
+                padding: 10px;
+                font-size: 14px;
+            }
+            
+            button {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .task-item {
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+            
+            .task-content {
+                font-size: 14px;
+            }
+            
+            .task-meta {
+                font-size: 12px;
+            }
+            
+            .time-slot {
+                min-height: 60px;
+                padding: 8px;
+            }
+            
+            .scheduled-task {
+                padding: 8px;
+                font-size: 13px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            
+            .stat-card {
+                padding: 12px;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+            
+            .stat-label {
+                font-size: 12px;
+            }
+        }
+        
+        /* 小屏幕手机适配 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .date-display {
+                font-size: 13px;
+            }
+            
+            .section-title {
+                font-size: 1.2rem;
+            }
+            
+            .card {
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+            
+            .input-group input,
+            .input-group select,
+            .input-group textarea {
+                padding: 8px;
+                font-size: 13px;
+            }
+            
+            button {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            
+            .task-item {
+                padding: 10px;
+                margin-bottom: 8px;
+            }
+            
+            .task-content {
+                font-size: 13px;
+            }
+            
+            .task-meta {
+                font-size: 11px;
+            }
+            
+            .time-slot {
+                min-height: 50px;
+                padding: 6px;
+            }
+            
+            .scheduled-task {
+                padding: 6px;
+                font-size: 12px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-card {
+                padding: 10px;
+            }
+            
+            .stat-value {
+                font-size: 1.3rem;
+            }
+            
+            .stat-label {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>增强版每日计划与时间管理系统</h1>
+            <div class="date-display" id="currentDate"></div>
+        </header>
+        
+        <div class="main-content">
+            <!-- 左侧：待办任务区 -->
+            <section class="backlog-section">
+                <h2 class="section-title">待办任务列表</h2>
+                
+                <div class="card">
+                    <div class="input-group">
+                        <label for="backlogInput">添加新待办任务</label>
+                        <input type="text" id="backlogInput" placeholder="输入待办任务内容...">
+                    </div>
+                    <div class="input-group">
+                        <label for="backlogPriority">优先级</label>
+                        <select id="backlogPriority">
+                            <option value="low">低优先级</option>
+                            <option value="medium" selected>中优先级</option>
+                            <option value="high">高优先级</option>
+                        </select>
+                    </div>
+                    <button id="addBacklogBtn" class="btn-backlog">添加到待办列表</button>
+                </div>
+                
+                <div class="card">
+                    <h3 class="section-title">待办任务</h3>
+                    <div id="backlogList">
+                        <!-- 待办任务将通过JavaScript动态添加 -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 中间：今日任务区 -->
+            <section class="today-todo-section">
+                <h2 class="section-title">今日任务管理</h2>
+                
+                <div class="card">
+                    <div class="input-group">
+                        <label for="todoInput">添加新任务</label>
+                        <input type="text" id="todoInput" placeholder="输入任务内容...">
+                    </div>
+                    <div class="input-group">
+                        <label for="todoTime">计划时间</label>
+                        <input type="time" id="todoTime">
+                    </div>
+                    <div class="input-group">
+                        <label for="backlogSelection">从待办任务添加</label>
+                        <select id="backlogSelection">
+                            <option value="">-- 选择待办任务 --</option>
+                            <!-- 待办任务选项将通过JavaScript动态添加 -->
+                        </select>
+                    </div>
+                    <button id="addTodoBtn">添加到今日任务</button>
+                </div>
+                
+                <div class="card">
+                    <h3 class="section-title">今日任务列表</h3>
+                    <div id="todoList">
+                        <!-- 任务将通过JavaScript动态添加 -->
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalTasks">0</div>
+                            <div class="stat-label">总任务</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="completedTasks">0</div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="pendingTasks">0</div>
+                            <div class="stat-label">待完成</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 右侧：计划追踪区 -->
+            <section class="plan-section">
+                <h2 class="section-title">今日计划追踪</h2>
+                
+                <div class="card">
+                    <div class="input-group">
+                        <label for="todayPlan">今日计划：目标完成什么</label>
+                        <textarea id="todayPlan" placeholder="记录今天计划完成的目标..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="input-group">
+                        <label for="todayProcess">今日过程：实际干了哪里</label>
+                        <textarea id="todayProcess" placeholder="记录今天实际完成的工作..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="input-group">
+                        <label for="todayResult">今日结果：完成了哪些</label>
+                        <textarea id="todayResult" placeholder="记录今天完成的具体成果..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="input-group">
+                        <label for="completedItems">完成什么</label>
+                        <textarea id="completedItems" placeholder="记录今天完成的具体事项..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="input-group">
+                        <label for="todaySummary">今日总结</label>
+                        <textarea id="todaySummary" placeholder="对今天的工作进行总结..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="input-group">
+                        <label for="neededSupport">需要哪些支持</label>
+                        <textarea id="neededSupport" placeholder="记录需要哪些资源或支持..."></textarea>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <div class="save-section">
+            <button id="saveAllBtn">保存所有内容</button>
+            <button id="clearAllBtn" class="btn-danger">清空所有内容</button>
+        </div>
+    </div>
+
+    <script>
+        // 显示当前日期
+        function updateDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+        
+        // 数据管理
+        let backlogTodos = JSON.parse(localStorage.getItem('backlogTodos')) || [];
+        let todayTodos = JSON.parse(localStorage.getItem('todayTodos')) || [];
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDate();
+            renderBacklogTodos();
+            renderTodayTodos();
+            updateBacklogSelection();
+            loadFormData();
+            
+            // 添加待办任务事件
+            document.getElementById('addBacklogBtn').addEventListener('click', addBacklogTodo);
+            
+            // 添加今日任务事件
+            document.getElementById('addTodoBtn').addEventListener('click', addTodayTodo);
+            
+            // 保存所有内容事件
+            document.getElementById('saveAllBtn').addEventListener('click', saveAllData);
+            
+            // 清空所有内容事件
+            document.getElementById('clearAllBtn').addEventListener('click', clearAllData);
+            
+            // 按Enter键添加任务
+            document.getElementById('backlogInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addBacklogTodo();
+                }
+            });
+            
+            document.getElementById('todoInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addTodayTodo();
+                }
+            });
+        });
+        
+        // 添加待办任务
+        function addBacklogTodo() {
+            const backlogInput = document.getElementById('backlogInput');
+            const backlogPriority = document.getElementById('backlogPriority');
+            
+            const text = backlogInput.value.trim();
+            const priority = backlogPriority.value;
+            
+            if (text === '') {
+                alert('请输入待办任务内容');
+                return;
+            }
+            
+            const todo = {
+                id: Date.now(),
+                text: text,
+                priority: priority,
+                createdAt: new Date().toISOString()
+            };
+            
+            backlogTodos.push(todo);
+            saveBacklogTodos();
+            renderBacklogTodos();
+            updateBacklogSelection();
+            
+            // 清空输入框
+            backlogInput.value = '';
+            backlogInput.focus();
+        }
+        
+        // 渲染待办任务列表
+        function renderBacklogTodos() {
+            const backlogList = document.getElementById('backlogList');
+            backlogList.innerHTML = '';
+            
+            if (backlogTodos.length === 0) {
+                backlogList.innerHTML = '<div class="empty-message">暂无待办任务，添加一个吧！</div>';
+                return;
+            }
+            
+            // 按优先级排序：高 > 中 > 低
+            const sortedBacklog = [...backlogTodos].sort((a, b) => {
+                const priorityOrder = { high: 3, medium: 2, low: 1 };
+                return priorityOrder[b.priority] - priorityOrder[a.priority];
+            });
+            
+            sortedBacklog.forEach(todo => {
+                const todoItem = document.createElement('div');
+                todoItem.className = `todo-item priority-${todo.priority}`;
+                
+                todoItem.innerHTML = `
+                    <div class="todo-content">
+                        ${todo.text}
+                    </div>
+                    <div class="todo-actions">
+                        <button class="btn-success add-to-today" data-id="${todo.id}">添加到今日</button>
+                        <button class="btn-danger delete-backlog" data-id="${todo.id}">删除</button>
+                    </div>
+                `;
+                
+                backlogList.appendChild(todoItem);
+            });
+            
+            // 添加事件监听器
+            document.querySelectorAll('.add-to-today').forEach(button => {
+                button.addEventListener('click', addBacklogToToday);
+            });
+            
+            document.querySelectorAll('.delete-backlog').forEach(button => {
+                button.addEventListener('click', deleteBacklogTodo);
+            });
+        }
+        
+        // 将待办任务添加到今日任务
+        function addBacklogToToday(e) {
+            const id = parseInt(e.target.getAttribute('data-id'));
+            const backlogTodo = backlogTodos.find(t => t.id === id);
+            
+            if (backlogTodo) {
+                const todayTodo = {
+                    id: Date.now(),
+                    text: backlogTodo.text,
+                    time: '',
+                    completed: false,
+                    fromBacklog: true,
+                    backlogId: id
+                };
+                
+                todayTodos.push(todayTodo);
+                saveTodayTodos();
+                renderTodayTodos();
+                
+                // 可选：从待办列表中移除该任务
+                // backlogTodos = backlogTodos.filter(t => t.id !== id);
+                // saveBacklogTodos();
+                // renderBacklogTodos();
+                // updateBacklogSelection();
+            }
+        }
+        
+        // 删除待办任务
+        function deleteBacklogTodo(e) {
+            const id = parseInt(e.target.getAttribute('data-id'));
+            backlogTodos = backlogTodos.filter(t => t.id !== id);
+            saveBacklogTodos();
+            renderBacklogTodos();
+            updateBacklogSelection();
+        }
+        
+        // 更新待办任务选择下拉框
+        function updateBacklogSelection() {
+            const backlogSelection = document.getElementById('backlogSelection');
+            
+            // 清空现有选项（除了第一个）
+            while (backlogSelection.options.length > 1) {
+                backlogSelection.remove(1);
+            }
+            
+            // 添加待办任务选项
+            backlogTodos.forEach(todo => {
+                const option = document.createElement('option');
+                option.value = todo.id;
+                option.textContent = todo.text;
+                backlogSelection.appendChild(option);
+            });
+        }
+        
+        // 添加今日任务
+        function addTodayTodo() {
+            const todoInput = document.getElementById('todoInput');
+            const todoTime = document.getElementById('todoTime');
+            const backlogSelection = document.getElementById('backlogSelection');
+            
+            let text = todoInput.value.trim();
+            const time = todoTime.value;
+            const backlogId = backlogSelection.value;
+            
+            // 如果从待办任务选择添加
+            if (backlogId && !text) {
+                const backlogTodo = backlogTodos.find(t => t.id === parseInt(backlogId));
+                if (backlogTodo) {
+                    text = backlogTodo.text;
+                }
+            }
+            
+            if (text === '') {
+                alert('请输入任务内容或选择待办任务');
+                return;
+            }
+            
+            const todo = {
+                id: Date.now(),
+                text: text,
+                time: time,
+                completed: false,
+                fromBacklog: !!backlogId,
+                backlogId: backlogId ? parseInt(backlogId) : null
+            };
+            
+            todayTodos.push(todo);
+            saveTodayTodos();
+            renderTodayTodos();
+            
+            // 清空输入框
+            todoInput.value = '';
+            todoTime.value = '';
+            backlogSelection.value = '';
+            todoInput.focus();
+        }
+        
+        // 渲染今日任务列表
+        function renderTodayTodos() {
+            const todoList = document.getElementById('todoList');
+            todoList.innerHTML = '';
+            
+            if (todayTodos.length === 0) {
+                todoList.innerHTML = '<div class="empty-message">暂无今日任务，添加一个吧！</div>';
+                updateStats();
+                return;
+            }
+            
+            todayTodos.forEach(todo => {
+                const todoItem = document.createElement('div');
+                todoItem.className = 'todo-item';
+                
+                todoItem.innerHTML = `
+                    <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} data-id="${todo.id}">
+                    <div class="todo-content ${todo.completed ? 'completed' : ''}">
+                        ${todo.text}
+                        ${todo.time ? `<div class="todo-time">计划时间: ${todo.time}</div>` : ''}
+                        ${todo.fromBacklog ? `<div class="todo-time" style="color: var(--backlog-color);">来自待办列表</div>` : ''}
+                    </div>
+                    <div class="todo-actions">
+                        <button class="btn-danger delete-todo" data-id="${todo.id}">删除</button>
+                    </div>
+                `;
+                
+                todoList.appendChild(todoItem);
+            });
+            
+            // 添加事件监听器
+            document.querySelectorAll('.todo-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', toggleTodayTodo);
+            });
+            
+            document.querySelectorAll('.delete-todo').forEach(button => {
+                button.addEventListener('click', deleteTodayTodo);
+            });
+            
+            updateStats();
+        }
+        
+        // 切换今日任务完成状态
+        function toggleTodayTodo(e) {
+            const id = parseInt(e.target.getAttribute('data-id'));
+            const todo = todayTodos.find(t => t.id === id);
+            
+            if (todo) {
+                todo.completed = !todo.completed;
+                saveTodayTodos();
+                renderTodayTodos();
+            }
+        }
+        
+        // 删除今日任务
+        function deleteTodayTodo(e) {
+            const id = parseInt(e.target.getAttribute('data-id'));
+            todayTodos = todayTodos.filter(t => t.id !== id);
+            saveTodayTodos();
+            renderTodayTodos();
+        }
+        
+        // 更新统计信息
+        function updateStats() {
+            const totalTasks = todayTodos.length;
+            const completedTasks = todayTodos.filter(t => t.completed).length;
+            const pendingTasks = totalTasks - completedTasks;
+            
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('completedTasks').textContent = completedTasks;
+            document.getElementById('pendingTasks').textContent = pendingTasks;
+        }
+        
+        // 保存待办任务到本地存储
+        function saveBacklogTodos() {
+            localStorage.setItem('backlogTodos', JSON.stringify(backlogTodos));
+        }
+        
+        // 保存今日任务到本地存储
+        function saveTodayTodos() {
+            localStorage.setItem('todayTodos', JSON.stringify(todayTodos));
+        }
+        
+        // 保存所有表单数据
+        function saveAllData() {
+            const formData = {
+                todayPlan: document.getElementById('todayPlan').value,
+                todayProcess: document.getElementById('todayProcess').value,
+                todayResult: document.getElementById('todayResult').value,
+                completedItems: document.getElementById('completedItems').value,
+                todaySummary: document.getElementById('todaySummary').value,
+                neededSupport: document.getElementById('neededSupport').value
+            };
+            
+            localStorage.setItem('planData', JSON.stringify(formData));
+            alert('所有内容已保存！');
+        }
+        
+        // 加载表单数据
+        function loadFormData() {
+            const savedData = localStorage.getItem('planData');
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                
+                document.getElementById('todayPlan').value = formData.todayPlan || '';
+                document.getElementById('todayProcess').value = formData.todayProcess || '';
+                document.getElementById('todayResult').value = formData.todayResult || '';
+                document.getElementById('completedItems').value = formData.completedItems || '';
+                document.getElementById('todaySummary').value = formData.todaySummary || '';
+                document.getElementById('neededSupport').value = formData.neededSupport || '';
+            }
+        }
+        
+        // 清空所有数据
+        function clearAllData() {
+            if (confirm('确定要清空所有内容吗？此操作不可撤销。')) {
+                // 清空待办任务
+                backlogTodos = [];
+                saveBacklogTodos();
+                renderBacklogTodos();
+                updateBacklogSelection();
+                
+                // 清空今日任务
+                todayTodos = [];
+                saveTodayTodos();
+                renderTodayTodos();
+                
+                // 清空表单
+                document.getElementById('todayPlan').value = '';
+                document.getElementById('todayProcess').value = '';
+                document.getElementById('todayResult').value = '';
+                document.getElementById('completedItems').value = '';
+                document.getElementById('todaySummary').value = '';
+                document.getElementById('neededSupport').value = '';
+                
+                // 清空本地存储
+                localStorage.removeItem('planData');
+                
+                alert('所有内容已清空！');
+            }
+        }
+    </script>
+</body>
+</html>

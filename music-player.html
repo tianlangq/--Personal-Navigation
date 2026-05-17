@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音乐播放器</title>
+    <!-- 引入苹果风格图标库 -->
+    <link rel="stylesheet" href="libs/remixicon.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --apple-blue: #007AFF;
+            --apple-gray: #8E8E93;
+            --apple-light-gray: #F2F2F7;
+            --apple-bg: #000000;
+            --apple-card-bg: rgba(28, 28, 30, 0.85);
+            --apple-text-primary: #FFFFFF;
+            --apple-text-secondary: rgba(255, 255, 255, 0.6);
+            --apple-border: rgba(255, 255, 255, 0.1);
+            --apple-blur: 20px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #f5f5f5;
+            color: var(--apple-text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .player-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* 头部 */
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 16px 24px;
+            background: var(--apple-card-bg);
+            backdrop-filter: blur(var(--apple-blur));
+            -webkit-backdrop-filter: blur(var(--apple-blur));
+            border-radius: 16px;
+            border: 1px solid var(--apple-border);
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--apple-border);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--apple-text-primary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .back-btn:active {
+            transform: scale(0.98);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        /* 当前播放信息 - 苹果风格卡片 */
+        .now-playing {
+            background: var(--apple-card-bg);
+            backdrop-filter: blur(var(--apple-blur));
+            -webkit-backdrop-filter: blur(var(--apple-blur));
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid var(--apple-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .now-playing::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        .song-info {
+            margin-bottom: 40px;
+        }
+
+        .song-name {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            letter-spacing: -0.5px;
+        }
+
+        .song-status {
+            font-size: 16px;
+            color: var(--apple-text-secondary);
+            font-weight: 500;
+        }
+
+        /* 进度条 - 苹果风格 */
+        .progress-container {
+            margin: 30px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--apple-blue);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 10px rgba(0, 122, 255, 0.5);
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--apple-text-secondary);
+            font-weight: 500;
+        }
+
+        /* 控制按钮 - 苹果风格 */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            margin: 50px 0;
+        }
+
+        .control-btn {
+            width: 56px;
+            height: 56px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 16px;
+            position: relative;
+            color: var(--apple-text-primary);
+            border: 1px solid var(--apple-border);
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .control-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .control-btn i {
+            font-size: 26px;
+        }
+
+        .control-btn.play-btn {
+            width: 88px;
+            height: 88px;
+            background: var(--apple-blue);
+            color: white;
+            font-size: 36px;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 8px 30px rgba(0, 122, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-btn.play-btn i {
+            font-size: 40px;
+        }
+
+        .control-btn.play-btn:hover {
+            transform: scale(1.12);
+            box-shadow: 0 12px 40px rgba(0, 122, 255, 0.7);
+            background: #0066cc;
+        }
+
+        .control-btn.play-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 20px rgba(0, 122, 255, 0.4);
+        }
+
+        .control-btn.play-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease-out, height 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        .control-btn.play-btn:active::after {
+            width: 240px;
+            height: 240px;
+            opacity: 0;
+        }
+
+        .control-btn.active {
+            background: var(--apple-blue);
+            border-color: var(--apple-blue);
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .control-btn.active i {
+            color: white;
+        }
+
+        .control-btn.active:hover {
+            background: #0066cc;
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        /* 音量控制 - 苹果风格 */
+        .volume-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 30px;
+            padding: 14px 24px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--apple-border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .volume-control:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .volume-icon {
+            font-size: 20px;
+            color: var(--apple-text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .volume-slider {
+            width: 180px;
+            height: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--apple-blue);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 122, 255, 0.4);
+        }
+
+        .volume-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* 播放列表 - 苹果风格 */
+        .playlist-section {
+            background: var(--apple-card-bg);
+            backdrop-filter: blur(var(--apple-blur));
+            -webkit-backdrop-filter: blur(var(--apple-blur));
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid var(--apple-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--apple-border);
+        }
+
+        .playlist-title {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .playlist-count {
+            font-size: 14px;
+            color: var(--apple-text-secondary);
+            font-weight: 500;
+        }
+
+        .playlist {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .playlist::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .playlist::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .playlist::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        .playlist::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .playlist-item {
+            padding: 14px 16px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid transparent;
+        }
+
+        .playlist-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--apple-border);
+            transform: translateX(4px);
+        }
+
+        .playlist-item.active {
+            background: rgba(0, 122, 255, 0.2);
+            border-color: var(--apple-blue);
+        }
+
+        .playlist-item-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .playlist-item-index {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            margin-right: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--apple-text-secondary);
+        }
+
+        .playlist-item.active .playlist-item-index {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .empty-hint {
+            font-size: 14px;
+            color: #8c8c8c;
+        }
+
+        /* 配置对话框 - 苹果风格 */
+        .config-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .config-dialog.show {
+            display: flex;
+        }
+
+        .config-content {
+            background: var(--apple-card-bg);
+            backdrop-filter: blur(var(--apple-blur));
+            -webkit-backdrop-filter: blur(var(--apple-blur));
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 450px;
+            width: 90%;
+            border: 1px solid var(--apple-border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .config-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            text-align: center;
+            letter-spacing: -0.3px;
+        }
+
+        .config-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--apple-border);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-size: 15px;
+            color: var(--apple-text-primary);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .config-input:focus {
+            border-color: var(--apple-blue);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+        }
+
+        .config-input::placeholder {
+            color: var(--apple-text-secondary);
+        }
+
+        .config-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .config-btn {
+            padding: 12px 24px;
+            border: 1px solid var(--apple-border);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--apple-text-primary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .config-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .config-btn:active {
+            transform: scale(0.98);
+        }
+
+        .config-btn.primary {
+            background: var(--apple-blue);
+            color: white;
+            border-color: var(--apple-blue);
+        }
+
+        .config-btn.primary:hover {
+            background: #0066cc;
+            transform: scale(1.02);
+        }
+
+        .config-btn-icon {
+            margin-left: auto;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <!-- 头部 -->
+        <div class="player-header">
+            <button class="back-btn" onclick="window.close()">← 返回主页</button>
+            <h1 class="page-title">音乐播放器</h1>
+            <button class="back-btn config-btn-icon" onclick="showConfig()">⚙️ 设置</button>
+        </div>
+
+        <!-- 当前播放 -->
+        <div class="now-playing" id="nowPlaying">
+            <div class="song-info">
+                <div class="song-name" id="songName">未播放</div>
+                <div class="song-status" id="songStatus">点击播放开始</div>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="time-display">
+                    <span id="currentTime">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="controls">
+                <button class="control-btn" id="shuffleBtn" onclick="toggleShuffle()" title="随机播放">
+                    <i class="ri-shuffle-line"></i>
+                </button>
+                <button class="control-btn" onclick="playPrev()" title="上一首">
+                    <i class="ri-skip-back-fill"></i>
+                </button>
+                <button class="control-btn play-btn" id="playBtn" onclick="togglePlay()" title="播放/暂停">
+                    <i class="ri-play-fill" id="playIcon"></i>
+                </button>
+                <button class="control-btn" onclick="playNext()" title="下一首">
+                    <i class="ri-skip-forward-fill"></i>
+                </button>
+            </div>
+
+            <!-- 音量控制 -->
+            <div class="volume-control">
+                <i class="ri-volume-up-fill volume-icon" id="volumeIcon"></i>
+                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.7">
+            </div>
+        </div>
+
+        <!-- 播放列表 -->
+        <div class="playlist-section" id="playlistSection">
+            <div class="playlist-header">
+                <div class="playlist-title">播放列表</div>
+                <div class="playlist-count" id="playlistCount">0 首歌曲</div>
+            </div>
+            <div class="playlist" id="playlist">
+                <div class="empty-state">
+                    <div class="empty-icon">🎵</div>
+                    <div class="empty-text">暂无音乐</div>
+                    <div class="empty-hint">请先配置音乐文件夹路径</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 配置对话框 -->
+    <div class="config-dialog" id="configDialog">
+        <div class="config-content">
+            <div class="config-title">音乐文件夹设置</div>
+            <input type="text" class="config-input" id="folderUrlInput" placeholder="输入音乐文件夹URL">
+            <div class="config-buttons">
+                <button class="config-btn" onclick="closeConfig()">取消</button>
+                <button class="config-btn primary" onclick="saveConfig()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js?v=2.0"></script>
+    <script src="js/music.js?v=2.0"></script>
+    <script>
+        // 播放器页面逻辑
+        let musicPlayer; // 声明musicPlayer变量
+        let progressUpdateInterval;
+        let broadcastChannel; // 跨页面通信通道
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', async () => {
+            // 创建音乐播放器实例
+            musicPlayer = new MusicPlayer();
+            
+            // 设置跨页面通信
+            setupBroadcastChannel();
+            
+            // 获取音乐文件夹配置
+            let folderUrl = localStorage.getItem('music_folder_url');
+            
+            // 如果没有配置，尝试从MusicConfigManager获取
+            if (!folderUrl && typeof MusicConfigManager !== 'undefined') {
+                const config = MusicConfigManager.get();
+                folderUrl = config.folderUrl;
+            }
+            
+            if (folderUrl) {
+                // 初始化播放器（禁用自动播放）
+                await musicPlayer.init(folderUrl, false);
+                
+                // 尝试恢复之前的播放状态（继续播放）
+                await restorePlaybackState();
+                
+                updateUI();
+                startProgressUpdate();
+            } else {
+                showConfig();
+            }
+
+            // 监听播放状态变化
+            musicPlayer.on('play', () => updateUI());
+            musicPlayer.on('pause', () => updateUI());
+        });
+        
+        // 恢复播放状态（从localStorage读取）
+        async function restorePlaybackState() {
+            try {
+                const savedState = localStorage.getItem('music_state');
+                if (!savedState) {
+                    console.log('未找到保存的播放状态');
+                    return;
+                }
+                
+                const state = JSON.parse(savedState);
+                
+                console.log('📖 读取到主页保存的播放状态:', {
+                    歌曲索引: state.currentIndex,
+                    播放进度: state.currentTime + '秒',
+                    音量: state.volume,
+                    是否播放: state.isPlaying,
+                    时间戳: new Date(state.timestamp).toLocaleTimeString()
+                });
+                
+                // 如果之前有播放记录，恢复到相同的状态
+                if (state.currentIndex >= 0 && state.currentIndex < musicPlayer.playlist.length) {
+                    const song = musicPlayer.playlist[state.currentIndex];
+                    
+                    console.log('🎵 恢复歌曲:', song.name);
+                    
+                    // 设置当前索引和音量
+                    musicPlayer.currentIndex = state.currentIndex;
+                    
+                    // 恢复音量
+                    if (state.volume !== undefined) {
+                        musicPlayer.volume = state.volume;
+                        musicPlayer.audio.volume = state.volume;
+                    }
+                    
+                    // 设置音频源
+                    musicPlayer.audio.src = song.url;
+                    
+                    // 等待音频可以播放（比 loadedmetadata 更可靠）
+                    await new Promise((resolve, reject) => {
+                        const timeout = setTimeout(() => {
+                            console.warn('⚠️ 音频加载超时');
+                            resolve();
+                        }, 5000);
+                        
+                        musicPlayer.audio.addEventListener('canplaythrough', () => {
+                            clearTimeout(timeout);
+                            resolve();
+                        }, { once: true });
+                        
+                        musicPlayer.audio.addEventListener('error', (e) => {
+                            clearTimeout(timeout);
+                            reject(e);
+                        }, { once: true });
+                    });
+                    
+                    // 先设置到之前的播放位置
+                    if (state.currentTime && state.currentTime > 0) {
+                        musicPlayer.audio.currentTime = state.currentTime;
+                        console.log('✅ 已恢复进度到:', state.currentTime.toFixed(2), '秒');
+                    }
+                    
+                    // 注意：不再自动播放，等待用户点击播放按钮
+                    console.log('🎯 已恢复状态，等待用户点击播放');
+                    musicPlayer.isPlaying = false;
+                    
+                    // 保存当前状态
+                    musicPlayer.saveState();
+                } else {
+                    console.warn('⚠️ 歌曲索引无效:', state.currentIndex);
+                }
+            } catch (error) {
+                console.error('❌ 恢复播放状态失败:', error);
+            }
+        }
+        
+        // 设置跨页面通信
+        function setupBroadcastChannel() {
+            if (typeof BroadcastChannel !== 'undefined') {
+                broadcastChannel = new BroadcastChannel('music_sync');
+                
+                broadcastChannel.onmessage = (event) => {
+                    if (event.data.type === 'state_update') {
+                        handleRemoteStateUpdate(event.data.state);
+                    }
+                };
+            }
+        }
+        
+        // 处理远程状态更新
+        function handleRemoteStateUpdate(remoteState) {
+            if (!musicPlayer || !remoteState) return;
+            
+            // 更新本地播放器状态
+            musicPlayer.isPlaying = remoteState.isPlaying;
+            musicPlayer.currentIndex = remoteState.currentIndex;
+            musicPlayer.volume = remoteState.volume;
+            musicPlayer.shuffleMode = remoteState.shuffleMode;
+            
+            updateUI();
+        }
+
+        // 更新UI
+        function updateUI() {
+            const song = musicPlayer.getCurrentSong();
+            const playBtn = document.getElementById('playBtn');
+            const playIcon = document.getElementById('playIcon');
+            const songName = document.getElementById('songName');
+            const songStatus = document.getElementById('songStatus');
+            const shuffleBtn = document.getElementById('shuffleBtn');
+            const volumeSlider = document.getElementById('volumeSlider');
+            const volumeIcon = document.getElementById('volumeIcon');
+
+            // 更新歌曲信息
+            if (song) {
+                songName.textContent = song.name;
+                songStatus.textContent = musicPlayer.isPlaying ? '正在播放' : '已暂停';
+            } else {
+                songName.textContent = '未播放';
+                songStatus.textContent = '点击播放开始';
+            }
+
+            // 更新播放按钮图标
+            if (playIcon) {
+                playIcon.className = musicPlayer.isPlaying ? 'ri-pause-fill' : 'ri-play-fill';
+            }
+
+            // 更新随机播放按钮
+            shuffleBtn.classList.toggle('active', musicPlayer.shuffleMode);
+
+            // 更新音量图标
+            if (volumeIcon) {
+                if (musicPlayer.volume === 0) {
+                    volumeIcon.className = 'ri-volume-mute-fill volume-icon';
+                } else if (musicPlayer.volume < 0.5) {
+                    volumeIcon.className = 'ri-volume-down-fill volume-icon';
+                } else {
+                    volumeIcon.className = 'ri-volume-up-fill volume-icon';
+                }
+            }
+
+            // 更新音量
+            volumeSlider.value = musicPlayer.volume;
+
+            // 更新播放列表
+            updatePlaylist();
+        }
+
+        // 更新播放列表
+        function updatePlaylist() {
+            const playlistEl = document.getElementById('playlist');
+            const playlistCountEl = document.getElementById('playlistCount');
+
+            if (musicPlayer.playlist.length === 0) {
+                playlistEl.innerHTML = `
+                    <div class="empty-state">
+                        <i class="ri-music-2-line" style="font-size: 64px; opacity: 0.3;"></i>
+                        <div class="empty-text">暂无音乐</div>
+                        <div class="empty-hint">请先配置音乐文件夹路径</div>
+                    </div>
+                `;
+                playlistCountEl.textContent = '0 首歌曲';
+                return;
+            }
+
+            playlistCountEl.textContent = `${musicPlayer.playlist.length} 首歌曲`;
+
+            playlistEl.innerHTML = musicPlayer.playlist.map((song, index) => `
+                <div class="playlist-item ${index === musicPlayer.currentIndex ? 'active' : ''}" 
+                     onclick="playSong(${index})">
+                    <span class="playlist-item-index">
+                        ${index === musicPlayer.currentIndex && musicPlayer.isPlaying ? 
+                            '<i class="ri-sound-module-fill"></i>' : 
+                            (index + 1)}
+                    </span>
+                    <span class="playlist-item-name">${song.name}</span>
+                    ${index === musicPlayer.currentIndex ? '<i class="ri-equalizer-line" style="color: var(--apple-blue); font-size: 18px;"></i>' : ''}
+                </div>
+            `).join('');
+        }
+
+        // 播放控制
+        function togglePlay() {
+            musicPlayer.toggle();
+        }
+
+        function playPrev() {
+            musicPlayer.playPrev();
+        }
+
+        function playNext() {
+            musicPlayer.playNext();
+        }
+
+        function playSong(index) {
+            musicPlayer.play(index);
+        }
+
+        function toggleShuffle() {
+            musicPlayer.shuffleMode = !musicPlayer.shuffleMode;
+            musicPlayer.saveState();
+            updateUI();
+        }
+
+        // 音量控制
+        document.getElementById('volumeSlider').addEventListener('input', (e) => {
+            musicPlayer.setVolume(parseFloat(e.target.value));
+        });
+
+        // 进度条控制
+        document.getElementById('progressBar').addEventListener('click', (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            if (musicPlayer.audio.duration) {
+                musicPlayer.seek(percent * musicPlayer.audio.duration);
+            }
+        });
+
+        // 开始进度更新
+        function startProgressUpdate() {
+            if (progressUpdateInterval) {
+                clearInterval(progressUpdateInterval);
+            }
+
+            progressUpdateInterval = setInterval(() => {
+                const progress = musicPlayer.getProgress();
+                
+                document.getElementById('progressFill').style.width = `${progress.percent}%`;
+                document.getElementById('currentTime').textContent = formatTime(progress.current);
+                document.getElementById('duration').textContent = formatTime(progress.duration);
+            }, 100);
+        }
+
+        // 格式化时间
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds)) return '0:00';
+            
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 配置对话框
+        function showConfig() {
+            const folderUrl = localStorage.getItem('music_folder_url') || '';
+            document.getElementById('folderUrlInput').value = folderUrl;
+            document.getElementById('configDialog').classList.add('show');
+        }
+
+        function closeConfig() {
+            document.getElementById('configDialog').classList.remove('show');
+        }
+
+        async function saveConfig() {
+            const folderUrl = document.getElementById('folderUrlInput').value.trim();
+            
+            if (!folderUrl) {
+                alert('请输入音乐文件夹URL');
+                return;
+            }
+
+            localStorage.setItem('music_folder_url', folderUrl);
+            closeConfig();
+
+            // 重新初始化播放器
+            await musicPlayer.init(folderUrl);
+            updateUI();
+            startProgressUpdate();
+        }
+
+        // 点击遮罩关闭对话框
+        document.getElementById('configDialog').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) {
+                closeConfig();
+            }
+        });
+    </script>
+</body>
+</html>
